@@ -10,7 +10,9 @@
 
 目录仓库要求仓库创建满 1 天后才能提交收录 PR；等待不影响 npm 发布和自行安装测试。
 
-## 2. 发布 npm
+## 2. （可选）发布 npm
+
+市场收录不要求 npm。需要 npm 安装或下载统计时再执行本节；仅使用 GitHub 可跳过。
 
 ```sh
 npm login --registry https://registry.npmjs.org
@@ -21,17 +23,17 @@ npm publish --registry https://registry.npmjs.org
 
 ```sh
 npm view dsh-directory-access dist-tags.latest dist.tarball --registry https://registry.npmjs.org
-npm pack dsh-directory-access@0.1.0 --registry https://registry.npmjs.org
+npm pack dsh-directory-access@0.2.0 --registry https://registry.npmjs.org
 ```
 
-确认 `latest` 为 `0.1.0`，且 tarball 能实际下载。镜像同步可能延迟，必要时稍后再试。
+确认 `latest` 为 `0.2.0`，且 tarball 能实际下载。镜像同步可能延迟，必要时稍后再试。
 
 ## 3. 干净 Profile 安装测试
 
 使用一个专用测试 Profile 安装公开包，检查 Host 激活、输入区按钮、通用设置入口、添加/移除目录和新会话继承：
 
 ```sh
-dsh plugin --profile directory-access-release-test add dsh-directory-access@0.1.0
+dsh plugin --profile directory-access-release-test add dsh-directory-access@0.2.0
 ```
 
 测试完成后移除该测试 Profile 中的包。不要覆盖日常 Profile 来做过首次发布验证。

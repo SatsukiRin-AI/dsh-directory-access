@@ -6,6 +6,8 @@ import vm from 'node:vm'
 function loadClient() {
   let declaration
   const context = {
+    setTimeout,
+    clearTimeout,
     window: {
       __ModuleLoader__: {
         load(value) { declaration = value },
@@ -83,4 +85,96 @@ test('apply registers composer and General settings surfaces over one form', asy
   assert.equal(JSON.stringify(writes[0].ops), JSON.stringify([
     { op: 'set', path: ['directories'], value: ['D:\\work'] },
   ]))
+})
+
+test('temporary commands require this commandId and a successful Host outcome', async () => {
+  const client = loadClient()
+  let value = {
+    directories: [], pending: false, revision: 0, outcomes: {},
+  }
+  const listeners = new Set()
+  let calls = 0
+  const face = {
+    getSnapshot: () => value,
+    subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener) } },
+  }
+  const ctx = {
+    sessions: {
+      binding(sessionId) {
+        assert.equal(sessionId, 'session-1')
+        return { session: { projections: { faceOf: () => face } } }
+      },
+    },
+    remote: {
+      commands: {
+        async execute(sessionId, line) {
+          assert.equal(sessionId, 'session-1')
+          assert.equal(line, '/directory-access temp add D:\\temp')
+          calls += 1
+          const commandId = `command-${calls}`
+          const kind = calls === 2 ? 'error' : 'success'
+          value = {
+            directories: calls === 1 ? ['D:\\temp'] : [],
+            pending: false,
+            revision: calls,
+            outcomes: {
+              [commandId]: { kind, directories: calls === 1 ? ['D:\\temp'] : [] },
+            },
+          }
+          for (const listener of listeners) listener()
+          return { ok: true, value: { commandId, result: { kind } } }
+        },
+      },
+    },
+  }
+  const result = await client.executeTemporary(
+    ctx,
+    'session-1',
+    '/directory-access temp add D:\\temp',
+    current => current.directories.includes('D:\\temp'),
+  )
+  assert.equal(result.kind, 'success')
+  assert.deepEqual(result.directories, ['D:\\temp'])
+
+  await assert.rejects(client.executeTemporary(
+    ctx,
+    'session-1',
+    '/directory-access temp add D:\\temp',
+    current => current.directories.includes('D:\\temp'),
+  ))
+  await assert.rejects(client.executeTemporary(
+    ctx,
+    'session-1',
+    '/directory-access temp add D:\\temp',
+    current => current.directories.includes('D:\\temp'),
+  ))
+})
+
+test('later outcomes do not erase an earlier command confirmation', async () => {
+  const client = loadClient()
+  const value = { outcomes: {} }
+  const face = { getSnapshot: () => value, subscribe: () => () => {} }
+  const ctx = {
+    sessions: {
+      binding: () => ({ session: { projections: { faceOf: () => face } } }),
+    },
+    remote: {
+      commands: {
+        async execute() {
+          value.outcomes = {
+            early: { kind: 'success', directories: ['D:\\early'] },
+            later: { kind: 'success', directories: ['D:\\later'] },
+          }
+          return { ok: true, value: { commandId: 'early', result: { kind: 'success' } } }
+        },
+      },
+    },
+  }
+  const result = await client.executeTemporary(
+    ctx,
+    'session-1',
+    '/directory-access temp add D:\\early',
+    outcome => outcome.directories.includes('D:\\early'),
+  )
+  assert.deepEqual(result.directories, ['D:\\early'])
 })
