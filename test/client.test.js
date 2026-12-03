@@ -109,6 +109,18 @@ test('temporary commands require this commandId and a successful Host outcome', 
       commands: {
         async execute(sessionId, line) {
           assert.equal(sessionId, 'session-1')
+          if (line === '/directory-access temp list') {
+            return {
+              ok: true,
+              value: {
+                commandId: 'list',
+                result: {
+                  kind: 'success',
+                  text: value.directories.length > 0 ? value.directories.join('\n') : 'No temporary directories.',
+                },
+              },
+            }
+          }
           assert.equal(line, '/directory-access temp add D:\\temp')
           calls += 1
           const commandId = `command-${calls}`
@@ -134,7 +146,7 @@ test('temporary commands require this commandId and a successful Host outcome', 
     current => current.directories.includes('D:\\temp'),
   )
   assert.equal(result.kind, 'success')
-  assert.deepEqual(result.directories, ['D:\\temp'])
+  assert.deepEqual([...result.directories], ['D:\\temp'])
 
   await assert.rejects(client.executeTemporary(
     ctx,
@@ -150,7 +162,7 @@ test('temporary commands require this commandId and a successful Host outcome', 
   ))
 })
 
-test('later outcomes do not erase an earlier command confirmation', async () => {
+test('Host list confirms temporary access without a Client projection', async () => {
   const client = loadClient()
   const value = { outcomes: {} }
   const face = { getSnapshot: () => value, subscribe: () => () => {} }
@@ -160,10 +172,12 @@ test('later outcomes do not erase an earlier command confirmation', async () => 
     },
     remote: {
       commands: {
-        async execute() {
-          value.outcomes = {
-            early: { kind: 'success', directories: ['D:\\early'] },
-            later: { kind: 'success', directories: ['D:\\later'] },
+        async execute(_sessionId, line) {
+          if (line === '/directory-access temp list') {
+            return {
+              ok: true,
+              value: { commandId: 'list', result: { kind: 'success', text: 'D:\\early' } },
+            }
           }
           return { ok: true, value: { commandId: 'early', result: { kind: 'success' } } }
         },
@@ -176,5 +190,5 @@ test('later outcomes do not erase an earlier command confirmation', async () => 
     '/directory-access temp add D:\\early',
     outcome => outcome.directories.includes('D:\\early'),
   )
-  assert.deepEqual(result.directories, ['D:\\early'])
+  assert.deepEqual([...result.directories], ['D:\\early'])
 })
