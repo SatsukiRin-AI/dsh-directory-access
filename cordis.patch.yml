@@ -1,0 +1,5 @@
+- insert:
+    - id: directory-access
+      name: 'dsh-directory-access'
+      config:
+        directories: []

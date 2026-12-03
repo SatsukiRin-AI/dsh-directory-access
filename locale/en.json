@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Directory access",
+    "description": "Add absolute directories from the composer or General settings so Harness file tools in current, new, restored, and child sessions can create, edit, move, and delete files there. Grants persist in this Profile. Read-only sessions remain read-only, and Windows sandboxed processes do not inherit extra directories.",
+    "detail": "docs/DETAIL.en.md"
+  }
+}

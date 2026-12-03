@@ -1,0 +1,6 @@
+url: https://github.com/SatsukiRin-AI/dsh-directory-access
+name: SatsukiRin-AI/dsh-directory-access
+category: security
+description:
+  en: Adds a composer and General-settings manager for persistent file-tool access to user-selected directories across current, new, restored, and child sessions.
+  zh: 在输入区和通用设置中管理指定目录的文件工具写权限，并持久继承到现有、新建、恢复及子代理会话；Windows 沙箱进程不继承额外目录。

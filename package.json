@@ -1,0 +1,77 @@
+{
+  "name": "dsh-directory-access",
+  "version": "0.1.0",
+  "description": "Manage persistent writable directories for DSH file tools across current, new, restored, and child sessions.",
+  "type": "module",
+  "main": "lib/index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24.9.0",
+    "dsh": ">=0.2.2-rc.5 <0.3.0-0"
+  },
+  "scripts": {
+    "check": "node --check lib/index.js && node --check lib/client.js && node scripts/check-release.mjs",
+    "test": "node --test --test-isolation=none test/*.test.js",
+    "prepack": "npm run check && npm test"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "~3.19.0"
+  },
+  "devDependencies": {
+    "@deepseek-ai/schemastery": "~3.19.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "filesystem",
+    "permissions",
+    "sandbox",
+    "sessions"
+  ],
+  "author": "SatsukiRin-AI",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SatsukiRin-AI/dsh-directory-access.git"
+  },
+  "homepage": "https://github.com/SatsukiRin-AI/dsh-directory-access#readme",
+  "bugs": {
+    "url": "https://github.com/SatsukiRin-AI/dsh-directory-access/issues"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  },
+  "license": "MIT"
+}
